@@ -1,15 +1,37 @@
 from datetime import date, datetime, timedelta
 import random
 import re
+from itertools import count
 
-def get_days_from_today(target_date: datetime) -> int:
+
+# Returns difference between today and target date. If target date is corrupted - returns None
+def get_days_from_today(date_str: str) -> int | None:
+    try:
+        target_date = datetime.strptime(date_str, "%Y-%m-%d")
+    except ValueError:
+        return None
+
     today = datetime.today()
     dates_difference = target_date - today
     return dates_difference.days
 
-def get_numbers_ticket(min, max, quantity) -> set:
+def get_numbers_ticket(min, max, quantity) -> list:
+
+    if min_number < 1:
+        print("Minimum number cannot be less than 1.")
+        return list()
+    if max_number > 1000:
+        print("Maximum number cannot be greater than 1000.")
+        return list()
+    if quantity <= 0:
+        print("Quantity should be greater than 0.")
+        return list()
+    if quantity > max_number - min_number:
+        print("Quantity cannot be greater than the total amount of tickets")
+        return list()
+
     numbers = list(range(min, max + 1))
-    result_set = random.choices(numbers, k = quantity)
+    result_set = random.sample(numbers, k = quantity)
     result_set.sort()
     return result_set
 
@@ -28,7 +50,7 @@ def normalize_phone(input_string) -> str:
         return "Not a valid phone number"
 
 
-def get_upcoming_birthdays(users: list) -> list:
+def get_upcoming_birthdays(users: list) -> list[dict]:
     today = date.today()
     upcoming_birthdays = []
 
@@ -58,14 +80,11 @@ def get_upcoming_birthdays(users: list) -> list:
         date_dif = birthday_date_this_year - today
         # Check only 7 upcoming days including today, ignore b-days in past or further in future
         if 7 >= date_dif.days >= 0:
-            upcoming_birthdays.append( {'name': user_name, 'congratulation_date': birthday_date_this_year} )
+            upcoming_birthdays.append( {'name': user_name, 'congratulation_date': birthday_date_this_year.strftime("%Y.%m.%d")} )
 
     return upcoming_birthdays
 
 # Start
-
-sanitized_numbers = [normalize_phone(num) for num in raw_numbers]
-print("Нормалізовані номери телефонів для SMS-розсилки:", sanitized_numbers)
 
 while True:
     target_task = int( input("\n What would you like to do? "
@@ -75,21 +94,16 @@ while True:
                         "\n 3: Format phone number"
                         "\n 4: Get Upcoming Birthdays \n") )
 
-    # Validate input here
-
     if target_task == 0:
         break
 
     elif target_task == 1: # First task block
         input_string = input("Type date in format YYYY-MM-DD ")
+        days_from_today = get_days_from_today(input_string)
 
-        try:
-            input_date = datetime.strptime(input_string, "%Y-%m-%d")
-        except ValueError as err:
+        if days_from_today is None:
             print("Invalid input date!")
             continue
-
-        days_from_today = get_days_from_today(input_date)
 
         if days_from_today > 0:
             print(f"Target date {days_from_today} days from today!")
@@ -111,12 +125,11 @@ while True:
             print("Invalid input!")
             continue
 
-        if min_number < 1 or max_number > 1000 or quantity > max_number-min_number:
-            print("Some of params are out of range!")
-            continue
-
         win_numbers = get_numbers_ticket(min_number, max_number, quantity)
-        print(f"Winning numbers: {win_numbers}")
+        if len(win_numbers) == 0:
+            print("No winning numbers provided!")
+        else:
+            print(f"Winning numbers: {win_numbers}")
 
     elif target_task == 3: # Third task block
         phone_number = input("Input phone number: ")
