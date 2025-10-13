@@ -1,72 +1,70 @@
 from datetime import date, datetime, timedelta
 import random
 import re
-from itertools import count
-
 
 # Returns difference between today and target date. If target date is corrupted - returns None
 def get_days_from_today(date_str: str) -> int | None:
     try:
-        target_date = datetime.strptime(date_str, "%Y-%m-%d")
+        target_date = datetime.strptime(date_str, "%Y-%m-%d").date()
     except ValueError:
         return None
 
-    today = datetime.today()
+    today = datetime.today().date()
     dates_difference = target_date - today
     return dates_difference.days
 
-def get_numbers_ticket(min, max, quantity) -> list:
+def get_numbers_ticket(min_amount_of_tickets, max_amount_of_tickets, quantity_of_winning_tickets) -> list:
 
-    if min_number < 1:
+    if min_amount_of_tickets < 1:
         print("Minimum number cannot be less than 1.")
         return list()
-    if max_number > 1000:
+    if max_amount_of_tickets > 1000:
         print("Maximum number cannot be greater than 1000.")
         return list()
-    if quantity <= 0:
+    if quantity_of_winning_tickets <= 0:
         print("Quantity should be greater than 0.")
         return list()
-    if quantity > max_number - min_number:
+    if quantity_of_winning_tickets > max_number - min_number:
         print("Quantity cannot be greater than the total amount of tickets")
         return list()
 
-    numbers = list(range(min, max + 1))
-    result_set = random.sample(numbers, k = quantity)
+    numbers = list(range(min_amount_of_tickets, max_amount_of_tickets + 1))
+    result_set = random.sample(numbers, k = quantity_of_winning_tickets)
     result_set.sort()
     return result_set
 
-def normalize_phone(input_string) -> str:
-    pattern_to_remove = "\\D" # Remove everything thats not a number
-    phone_number = re.sub(pattern_to_remove, "", input_string)
+def normalize_phone(unformatted_phone_number) -> str:
+    pattern_to_remove = "\\D" # Remove everything that's not a number
+    unformatted_phone_number = re.sub(pattern_to_remove, "", unformatted_phone_number)
 
-    number_len = len(phone_number) # Number should have 12 or 10 numbers to be valid
+    number_len = len(unformatted_phone_number) # Number should have 12 or 10 numbers to be valid
     if number_len == 12:
-        phone_number = "+" + phone_number
-        return phone_number
+        unformatted_phone_number = "+" + unformatted_phone_number
+        return unformatted_phone_number
     elif number_len == 10:
-        phone_number = "+38" + phone_number
-        return phone_number
+        unformatted_phone_number = "+38" + unformatted_phone_number
+        return unformatted_phone_number
     else:
         return "Not a valid phone number"
 
 
-def get_upcoming_birthdays(users: list) -> list[dict]:
+def get_upcoming_birthdays(employees: list) -> list[dict]:
     today = date.today()
-    upcoming_birthdays = []
+    birthdays = []
 
-    for user in users:
+    for user in employees:
         try:
             user_name = user["name"]
             birthday_str = user["birthday"]
         except:
             print("Invalid data in users list! Aborting")
-            return upcoming_birthdays
+            return birthdays
 
         try:
             og_birthday_date = datetime.strptime(birthday_str, "%Y.%m.%d").date()
         except:
             print("Invalid birthday date in users list! Aborting")
-            return upcoming_birthdays
+            return birthdays
 
         birthday_date_this_year = date(today.year,og_birthday_date.month, og_birthday_date.day)
 
@@ -80,9 +78,9 @@ def get_upcoming_birthdays(users: list) -> list[dict]:
         date_dif = birthday_date_this_year - today
         # Check only 7 upcoming days including today, ignore b-days in past or further in future
         if 7 >= date_dif.days >= 0:
-            upcoming_birthdays.append( {'name': user_name, 'congratulation_date': birthday_date_this_year.strftime("%Y.%m.%d")} )
+            birthdays.append( {'name': user_name, 'congratulation_date': birthday_date_this_year.strftime("%Y.%m.%d")} )
 
-    return upcoming_birthdays
+    return birthdays
 
 # Start
 
