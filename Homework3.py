@@ -13,29 +13,29 @@ def get_days_from_today(date_str: str) -> int | None:
     dates_difference = target_date - today
     return dates_difference.days
 
-def get_numbers_ticket(min_amount_of_tickets: int, max_amount_of_tickets: int, quantity_of_winning_tickets: int) -> list:
+def get_numbers_ticket(min_ticket_number: int, max_ticket_number: int, quantity_of_winning_tickets: int) -> list:
 
-    if not isinstance(min_amount_of_tickets, int) or not isinstance(max_amount_of_tickets, int) or not isinstance(quantity_of_winning_tickets, int):
+    if not isinstance(min_ticket_number, int) or not isinstance(max_ticket_number, int) or not isinstance(quantity_of_winning_tickets, int):
         print("Invalid input! All input values should be integers")
         return list()
 
-    if min_amount_of_tickets < 1:
+    if min_ticket_number < 1:
         print("Minimum number cannot be less than 1.")
         return list()
-    if max_amount_of_tickets > 1000:
+    if max_ticket_number > 1000:
         print("Maximum number cannot be greater than 1000.")
         return list()
-    if min_amount_of_tickets > max_amount_of_tickets:
+    if min_ticket_number > max_ticket_number:
         print("Minimum number cannot be greater than or equal to maximum number of tickets.")
         return list()
     if quantity_of_winning_tickets <= 0:
         print("Quantity should be greater than 0.")
         return list()
-    if quantity_of_winning_tickets > max_amount_of_tickets - min_amount_of_tickets:
+    if quantity_of_winning_tickets > max_ticket_number - min_ticket_number:
         print("Quantity cannot be greater than the total amount of tickets")
         return list()
 
-    numbers = random.sample(range(1000, 5000), quantity_of_winning_tickets)
+    numbers = random.sample(range(min_ticket_number, max_ticket_number), quantity_of_winning_tickets)
     result_set = random.sample(numbers, k = quantity_of_winning_tickets)
     result_set.sort()
     return result_set
